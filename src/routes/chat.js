@@ -1,7 +1,7 @@
 const express = require('express');
 const multer = require('multer');
 const { uploadChatAttachment } = require('../middleware/upload');
-const { generateChatReply } = require('../services/gemini');
+const geminiService = require('../services/gemini');
 const { ERROR_MESSAGES } = require('../constants/chat');
 
 const chatRouter = express.Router();
@@ -40,7 +40,7 @@ chatRouter.post('/', handleUploadMiddleware, async (req, res) => {
       return;
     }
 
-    const reply = await generateChatReply({ message, file });
+    const reply = await geminiService.generateChatReply({ message, file });
     res.json({ reply });
   } catch (error) {
     console.error('Error:', error.message);

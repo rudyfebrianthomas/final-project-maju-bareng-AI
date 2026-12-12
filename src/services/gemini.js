@@ -1,6 +1,6 @@
 const fs = require('fs');
 const path = require('path');
-const { GoogleGenAI } = require('@google/genai');
+const genai = require('@google/genai');
 const {
   DEFAULT_GEMINI_MODEL,
   FALLBACK_SYSTEM_INSTRUCTION,
@@ -14,7 +14,7 @@ let cachedApiKey = null;
 function getAiClient() {
   const apiKey = process.env.GEMINI_API_KEY;
   if (!cachedClient || cachedApiKey !== apiKey) {
-    cachedClient = new GoogleGenAI({ apiKey });
+    cachedClient = new genai.GoogleGenAI({ apiKey });
     cachedApiKey = apiKey;
   }
   return cachedClient;
