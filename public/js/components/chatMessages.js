@@ -55,28 +55,28 @@ export function createChatMessagesController(chatBox) {
     return messageDiv;
   }
 
-  function updateBotReply(messageDiv, data) {
+  function renderErrorParagraph(messageDiv, errorText) {
     const targetEl = messageDiv.querySelector('.message-content') || messageDiv;
-    if (data.reply) {
-      targetEl.innerHTML = formatMessageText(data.reply);
-    } else {
-      const errorParagraph = document.createElement('p');
-      errorParagraph.style.color = '#ef4444';
-      errorParagraph.textContent = data.error || CHAT_COPY.serverErrorFallback;
-      targetEl.replaceChildren(errorParagraph);
-    }
+    const errorParagraph = document.createElement('p');
+    errorParagraph.style.color = '#ef4444';
+    errorParagraph.textContent = errorText;
+    targetEl.replaceChildren(errorParagraph);
     scrollToBottom();
   }
 
-  function updateBotNetworkError(messageDiv, errorText) {
-    const targetEl = messageDiv.querySelector('.message-content') || messageDiv;
-    const paragraph = targetEl.querySelector('p');
-    if (paragraph) {
-      paragraph.textContent = errorText;
-    } else {
-      targetEl.textContent = errorText;
+  function updateBotReply(messageDiv, data) {
+    if (data.reply) {
+      const targetEl = messageDiv.querySelector('.message-content') || messageDiv;
+      targetEl.innerHTML = formatMessageText(data.reply);
+      scrollToBottom();
+      return;
     }
-    scrollToBottom();
+
+    renderErrorParagraph(messageDiv, data.error || CHAT_COPY.serverErrorFallback);
+  }
+
+  function updateBotNetworkError(messageDiv, errorText) {
+    renderErrorParagraph(messageDiv, errorText);
   }
 
   function reset() {

@@ -27,6 +27,7 @@ export function createFilePreviewController({
   function showImagePreview(file) {
     const fileReader = new FileReader();
     fileReader.onload = (event) => {
+      if (!fileInput.files.length) return;
       previewImg.src = event.target.result;
       previewImg.style.display = 'block';
       previewIcon.style.display = 'none';

@@ -8,7 +8,17 @@ const {
 } = require('../constants/chat');
 
 const SYSTEM_PROMPT_PATH = path.resolve(__dirname, '..', '..', 'SYSTEM_PROMPT.md');
-const ai = new GoogleGenAI({ apiKey: process.env.GEMINI_API_KEY });
+let cachedClient = null;
+let cachedApiKey = null;
+
+function getAiClient() {
+  const apiKey = process.env.GEMINI_API_KEY;
+  if (!cachedClient || cachedApiKey !== apiKey) {
+    cachedClient = new GoogleGenAI({ apiKey });
+    cachedApiKey = apiKey;
+  }
+  return cachedClient;
+}
 
 function getSystemInstruction() {
   try {
@@ -23,7 +33,7 @@ function getDefaultPromptForMimeType(mimetype) {
     return DEFAULT_FILE_PROMPTS.pdf;
   }
 
-  if (mimetype.startsWith('audio/')) {
+  if (typeof mimetype === 'string' && mimetype.startsWith('audio/')) {
     return DEFAULT_FILE_PROMPTS.audio;
   }
 
@@ -53,7 +63,7 @@ function buildChatParts({ message, file }) {
 
 async function generateChatReply({ message, file }) {
   const parts = buildChatParts({ message, file });
-  const response = await ai.models.generateContent({
+  const response = await getAiClient().models.generateContent({
     model: process.env.GEMINI_MODEL || DEFAULT_GEMINI_MODEL,
     contents: parts,
     config: {

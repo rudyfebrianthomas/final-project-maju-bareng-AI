@@ -3,9 +3,10 @@ const { MAX_FILE_SIZE_BYTES, ERROR_MESSAGES } = require('../constants/chat');
 
 function isSupportedMimeType(mimetype) {
   return (
-    mimetype.startsWith('image/') ||
-    mimetype.startsWith('audio/') ||
-    mimetype === 'application/pdf'
+    typeof mimetype === 'string' &&
+    (mimetype.startsWith('image/') ||
+      mimetype.startsWith('audio/') ||
+      mimetype === 'application/pdf')
   );
 }
 
@@ -28,7 +29,6 @@ const uploadChatAttachment = upload.fields([
 ]);
 
 module.exports = {
-  upload,
   uploadChatAttachment,
   isSupportedMimeType,
 };

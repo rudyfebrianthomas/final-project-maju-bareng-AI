@@ -12,6 +12,8 @@ const DEFAULT_FILE_PROMPTS = {
 };
 
 const ERROR_MESSAGES = {
+  emptyMessage: 'Pesan atau lampiran file harus diisi.',
+  fileTooLarge: 'Ukuran file maksimal adalah 20 MB.',
   unsupportedFile:
     'Format file tidak didukung! Hanya Gambar, PDF, dan Audio yang diperbolehkan.',
   serverOrApiKey:

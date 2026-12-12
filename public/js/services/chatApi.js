@@ -1,4 +1,4 @@
-import { CHAT_API_ENDPOINT } from '../constants/chat.js';
+import { CHAT_API_ENDPOINT, CHAT_COPY } from '../constants/chat.js';
 
 export async function sendChatMessage({ text, file }) {
   const formData = new FormData();
@@ -10,5 +10,10 @@ export async function sendChatMessage({ text, file }) {
     body: formData,
   });
 
-  return response.json();
+  const data = await response.json().catch(() => null);
+  if (!data) {
+    return { error: CHAT_COPY.serverErrorFallback };
+  }
+
+  return data;
 }
