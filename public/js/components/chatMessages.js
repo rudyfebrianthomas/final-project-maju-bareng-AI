@@ -1,28 +1,34 @@
-import { CHAT_COPY, SCROLL_DELAY_MS } from '../constants/chat.js';
+import {
+  ATTACHMENT_TYPES,
+  CHAT_COPY,
+  ERROR_TEXT_COLOR,
+  SCROLL_DELAY_MS,
+} from '../constants/chat.js';
+import { getAttachmentType } from '../utils/attachment.js';
 import { formatMessageText } from '../utils/markdown.js';
 
 function createAttachmentElement(file) {
-  if (file.type.startsWith('image/')) {
-    const img = document.createElement('img');
-    img.src = URL.createObjectURL(file);
-    return img;
+  switch (getAttachmentType(file)) {
+    case ATTACHMENT_TYPES.image: {
+      const img = document.createElement('img');
+      img.src = URL.createObjectURL(file);
+      return img;
+    }
+    case ATTACHMENT_TYPES.audio: {
+      const audio = document.createElement('audio');
+      audio.controls = true;
+      audio.src = URL.createObjectURL(file);
+      return audio;
+    }
+    case ATTACHMENT_TYPES.pdf: {
+      const badge = document.createElement('div');
+      badge.classList.add('message-file-badge');
+      badge.textContent = `📄 ${file.name}`;
+      return badge;
+    }
+    default:
+      return null;
   }
-
-  if (file.type.startsWith('audio/')) {
-    const audio = document.createElement('audio');
-    audio.controls = true;
-    audio.src = URL.createObjectURL(file);
-    return audio;
-  }
-
-  if (file.type === 'application/pdf') {
-    const badge = document.createElement('div');
-    badge.classList.add('message-file-badge');
-    badge.textContent = `📄 ${file.name}`;
-    return badge;
-  }
-
-  return null;
 }
 
 export function createChatMessagesController(chatBox) {
@@ -58,7 +64,7 @@ export function createChatMessagesController(chatBox) {
   function renderErrorParagraph(messageDiv, errorText) {
     const targetEl = messageDiv.querySelector('.message-content') || messageDiv;
     const errorParagraph = document.createElement('p');
-    errorParagraph.style.color = '#ef4444';
+    errorParagraph.style.color = ERROR_TEXT_COLOR;
     errorParagraph.textContent = errorText;
     targetEl.replaceChildren(errorParagraph);
     scrollToBottom();

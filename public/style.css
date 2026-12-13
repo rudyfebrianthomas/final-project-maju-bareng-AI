@@ -342,7 +342,6 @@ body::after {
   min-height: 42px;
   max-height: 140px;
   line-height: 1.45;
-  box-sizing: border-box;
 }
 
 .chat-form textarea:focus {

@@ -1,4 +1,9 @@
-import { CHAT_COPY, FILE_PREVIEW_BADGES } from '../constants/chat.js';
+import {
+  ATTACHMENT_TYPES,
+  CHAT_COPY,
+  FILE_PREVIEW_BADGES,
+} from '../constants/chat.js';
+import { getAttachmentType } from '../utils/attachment.js';
 
 export function createFilePreviewController({
   fileInput,
@@ -42,15 +47,19 @@ export function createFilePreviewController({
 
     fileName.textContent = file.name;
 
-    if (file.type.startsWith('image/')) {
-      showImagePreview(file);
-    } else if (file.type === 'application/pdf') {
-      showIconPreview(FILE_PREVIEW_BADGES.pdf);
-    } else if (file.type.startsWith('audio/')) {
-      showIconPreview(FILE_PREVIEW_BADGES.audio);
-    } else {
-      alert(CHAT_COPY.unsupportedFileAlert);
-      reset();
+    switch (getAttachmentType(file)) {
+      case ATTACHMENT_TYPES.image:
+        showImagePreview(file);
+        break;
+      case ATTACHMENT_TYPES.pdf:
+        showIconPreview(FILE_PREVIEW_BADGES.pdf);
+        break;
+      case ATTACHMENT_TYPES.audio:
+        showIconPreview(FILE_PREVIEW_BADGES.audio);
+        break;
+      default:
+        alert(CHAT_COPY.unsupportedFileAlert);
+        reset();
     }
   }
 
