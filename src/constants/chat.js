@@ -1,6 +1,14 @@
 const MAX_FILE_SIZE_BYTES = 20 * 1024 * 1024;
 const DEFAULT_GEMINI_MODEL = 'gemini-2.5-flash';
 
+const UPLOAD_FIELD_NAMES = ['file', 'image'];
+
+const MIME_TYPES = {
+  pdf: 'application/pdf',
+  imagePrefix: 'image/',
+  audioPrefix: 'audio/',
+};
+
 const FALLBACK_SYSTEM_INSTRUCTION =
   'Anda adalah Tech Career Buddy, konsultan karir IT yang ramah dan hanya menjawab seputar dunia IT dan coding.';
 
@@ -23,6 +31,8 @@ const ERROR_MESSAGES = {
 module.exports = {
   MAX_FILE_SIZE_BYTES,
   DEFAULT_GEMINI_MODEL,
+  UPLOAD_FIELD_NAMES,
+  MIME_TYPES,
   FALLBACK_SYSTEM_INSTRUCTION,
   DEFAULT_FILE_PROMPTS,
   ERROR_MESSAGES,

@@ -3,6 +3,7 @@ const path = require('path');
 const genai = require('@google/genai');
 const {
   DEFAULT_GEMINI_MODEL,
+  MIME_TYPES,
   FALLBACK_SYSTEM_INSTRUCTION,
   DEFAULT_FILE_PROMPTS,
 } = require('../constants/chat');
@@ -29,11 +30,11 @@ function getSystemInstruction() {
 }
 
 function getDefaultPromptForMimeType(mimetype) {
-  if (mimetype === 'application/pdf') {
+  if (mimetype === MIME_TYPES.pdf) {
     return DEFAULT_FILE_PROMPTS.pdf;
   }
 
-  if (typeof mimetype === 'string' && mimetype.startsWith('audio/')) {
+  if (typeof mimetype === 'string' && mimetype.startsWith(MIME_TYPES.audioPrefix)) {
     return DEFAULT_FILE_PROMPTS.audio;
   }
 
