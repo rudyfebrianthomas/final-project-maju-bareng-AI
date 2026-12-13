@@ -1,121 +1,122 @@
-# Tech Career Buddy
+# final-project-maju-bareng-AI
 
-![Node.js](https://img.shields.io/badge/Node.js-339933?style=for-the-badge&logo=nodedotjs&logoColor=white)
-![Express](https://img.shields.io/badge/Express_5-000000?style=for-the-badge&logo=express&logoColor=white)
-![Google Gemini](https://img.shields.io/badge/Google_Gemini-4285F4?style=for-the-badge&logo=googlegemini&logoColor=white)
-![Vitest](https://img.shields.io/badge/Vitest-6E9F18?style=for-the-badge&logo=vitest&logoColor=white)
-![Vercel](https://img.shields.io/badge/Vercel-000000?style=for-the-badge&logo=vercel&logoColor=white)
+[![Express](https://img.shields.io/badge/Express-5.3.0-000000?style=for-the-badge&logo=express&logoColor=white)](https://expressjs.com/)
+[![Google Gemini](https://img.shields.io/badge/Google_Gemini-2.5_Flash-4285F4?style=for-the-badge&logo=googlegemini&logoColor=white)](https://ai.google.dev/)
+[![JavaScript](https://img.shields.io/badge/JavaScript-ES_Modules_%2B_CJS-F7DF1E?style=for-the-badge&logo=javascript&logoColor=black)](https://developer.mozilla.org/en-US/docs/Web/JavaScript)
+[![Vitest](https://img.shields.io/badge/Vitest-5.1.2-6E9F18?style=for-the-badge&logo=vitest&logoColor=white)](https://vitest.dev/)
+[![License: ISC](https://img.shields.io/badge/License-ISC-64748B?style=for-the-badge)](package.json)
 
-A multimodal Indonesian IT career mentor chatbot powered by Express 5 and the Google Gemini API. It accepts text questions alongside PDF resumes, images, and audio recordings, processing attachments transiently in memory with zero database storage.
+Multimodal IT career consultant chatbot (**Tech Career Buddy**) built with Express 5, Multer, `@google/genai`, and a modular vanilla JavaScript frontend. Supports Indonesian conversational career guidance alongside PDF (CV/resume), image (portfolio/certificate), and audio (mock interview) file uploads.
 
-🔗 **Live Demo:** [final-project-maju-bareng-ai.vercel.app](https://final-project-maju-bareng-ai.vercel.app/)
+🔗 **Live Demo:** [final-project-maju-bareng-ai.vercel.app](https://final-project-maju-bareng-ai.vercel.app)
 
 ![Tech Career Buddy Preview](public/preview.webp)
 
 ## ✨ Features
 
-- **IT Career Consultation Chat**: Interactive chat interface (`public/index.html`) supporting `Enter` to submit, `Shift+Enter` for multiline input, auto-expanding textarea up to `140px`, Markdown rendering via `marked` (with an HTML-escaped inline fallback), loading indicators, and one-click `Reset Chat`.
-- **Multimodal Attachments**: Attach images (`image/*`), PDF documents (`application/pdf`), or audio files (`audio/*`) up to `20 MB` via `#fileInput`, with instant thumbnail or badge previews (`#filePreview`) and cancellation (`#cancelFileBtn`) before sending.
-- **Validation & Error Feedback**: Client-side MIME type filtering paired with server-side Multer validation returning structured JSON `400` errors for empty payloads, unsupported file types, or oversized files, plus inline error states in the chat thread.
-- **Domain-Scoped AI Persona**: Uses `SYSTEM_PROMPT.md` as Gemini's `systemInstruction` to answer in casual Indonesian as a tech career mentor, decline non-IT topics, and supply MIME-specific default prompts when files are uploaded without accompanying text.
+- **Chat Interface (`public/index.html` & `public/js/main.js`)**:
+  - Auto-expanding textarea capped at `140px`, `Enter` to send and `Shift+Enter` for newlines, plus `Reset Chat` to clear the conversation back to the initial greeting.
+  - Renders Markdown bot replies (`marked` with GFM/line-breaks when loaded, or regex-escaped fallback in `public/js/utils/markdown.js`).
+  - Disables submit during pending requests and displays inline server or network error paragraphs.
+- **Multimodal Attachment Preview (`public/js/components/filePreview.js` & `chatMessages.js`)**:
+  - Accepts `image/*`, `application/pdf`, and `audio/*` attachments up to `20 MB`.
+  - Previews images via `FileReader` before send and renders inline image previews, `<audio controls>`, or PDF file badges in sent user chat bubbles.
+- **Backend Upload & Gemini Integration (`src/routes/chat.js`, `src/middleware/upload.js`, `src/services/gemini.js`)**:
+  - Accepts `POST /api/chat` `multipart/form-data` payloads via either `file` or `image` fields in memory (`multer.memoryStorage()`), returning `400` JSON on missing message+file, unsupported MIME types, or files exceeding `20 MB`.
+  - Loads system instructions from `SYSTEM_PROMPT.md` (with fallback instruction in `src/constants/chat.js`), injects tailored Indonesian default prompts when a file is sent without text, and caches the `GoogleGenAI` client by `GEMINI_API_KEY`.
 
 ## 🧱 Architecture
 
-The browser sends `multipart/form-data` payloads to `POST /api/chat`. Express validates uploads in memory via `multer.memoryStorage()`, converts uploaded buffers to Base64 `inlineData` parts, and calls `@google/genai` with `SYSTEM_PROMPT.md`. `server.js` runs an HTTP listener locally when executed directly and exports the Express `app` for Vercel Functions.
+`server.js` serves static assets from `public/` and mounts `POST /api/chat` (`src/routes/chat.js`). When run locally (`require.main === module`), Express listens on `PORT` (`3000` by default); when imported in serverless environments such as Vercel, `server.js` exports the Express `app` directly.
 
 ```mermaid
 flowchart LR
-  U["Browser UI (public/js/main.js)"] -->|"POST /api/chat (FormData)"| R["Express Router (src/routes/chat.js)"]
-  R -->|"Memory Upload <= 20 MB"| M["Multer Middleware (src/middleware/upload.js)"]
-  M -->|"Buffer + Text"| G["Gemini Service (src/services/gemini.js)"]
-  P["SYSTEM_PROMPT.md"] -->|"systemInstruction"| G
-  G -->|"generateContent"| API["Google Gemini API"]
-  API -->|"JSON { reply }"| U
+  UI["Vanilla JS Frontend (public/js/)"] -->|"POST /api/chat (FormData)"| ROUTE["Express Router (src/routes/chat.js)"]
+  ROUTE -->|"20 MB + MIME filter"| MULTER["Multer Memory Upload (src/middleware/upload.js)"]
+  MULTER -->|"Base64 inlineData + prompt"| GEMINI["Gemini Service (src/services/gemini.js)"]
+  GEMINI -->|"SYSTEM_PROMPT.md"| API["@google/genai (gemini-2.5-flash)"]
 
-  style U fill:#2563eb,color:#ffffff,stroke:#1e3a8a
-  style R fill:#0f172a,color:#ffffff,stroke:#334155
-  style M fill:#475569,color:#ffffff,stroke:#1e293b
-  style G fill:#1d4ed8,color:#ffffff,stroke:#1e40af
-  style API fill:#4285F4,color:#ffffff,stroke:#1a73e8
+  style UI fill:#eff6ff,stroke:#3b82f6,color:#1e3a8a
+  style ROUTE fill:#ecfdf5,stroke:#10b981,color:#065f46
+  style MULTER fill:#fefce8,stroke:#eab308,color:#713f12
+  style GEMINI fill:#f5f3ff,stroke:#8b5cf6,color:#4c1d95
+  style API fill:#fef2f2,stroke:#ef4444,color:#7f1d1d
 ```
 
-> [!NOTE]
-> All chat messages and uploaded files are processed statelessly in memory per request. Nothing is persisted to disk or a database, and resetting the chat clears only the browser DOM.
-
 > [!IMPORTANT]
-> A valid `GEMINI_API_KEY` environment variable is required at runtime for `POST /api/chat` requests to reach the Gemini API.
+> Requires `GEMINI_API_KEY` in `.env` (or environment variables) before sending requests to `/api/chat`.
+
+> [!NOTE]
+> Uploaded files stay in memory buffers only for the duration of the request and are never written to disk.
 
 ## 🛠️ Tech Stack
 
 | Category | Technology | Role |
 | --- | --- | --- |
-| Backend | Node.js, Express (`^5.3.0`) | Static file serving and `POST /api/chat` API |
-| AI SDK | `@google/genai` (`^2.28.0`) | Multimodal content generation (`gemini-2.5-flash` default) |
-| Middleware | `multer` (`^2.4.0`), `cors` (`^2.8.6`), `dotenv` (`^18.0.7`) | In-memory multipart uploads, CORS headers, env loading |
-| Frontend | Vanilla HTML5, CSS3, ES Modules | Zero-build browser UI and DOM state controllers |
-| Markdown | `marked` (jsDelivr CDN) | Client-side GFM Markdown rendering in bot replies |
-| Testing | Vitest (`^5.1.2`), Supertest (`^7.3.2`), jsdom (`^31.2.0`), `@vitest/coverage-v8` (`^5.1.2`) | Unit, API integration, and browser DOM test suite |
+| Backend | Express (`^5.3.0`) | HTTP server, static hosting, and `/api/chat` route |
+| AI SDK | `@google/genai` (`^2.28.0`) | Gemini `generateContent` multimodal inference |
+| File Upload | Multer (`^2.4.0`) | In-memory multipart parsing, MIME & `20 MB` validation |
+| Middleware | `cors` (`^2.8.6`), `dotenv` (`^18.0.7`) | CORS headers and `.env` environment loading |
+| Frontend | Vanilla JS (ES Modules) + CSS + `marked` CDN | Modular DOM controllers, attachment previews, Markdown rendering |
+| Testing | Vitest (`^5.1.2`), Supertest (`^7.3.2`), `jsdom` | Backend API/service/upload tests and frontend DOM tests |
 
 ## 🚀 Getting Started
 
-### Prerequisites
+1. **Install dependencies**:
 
-- **Node.js** (v18+ or v24 recommended for native `--watch` support)
-- **Google Gemini API Key** from [Google AI Studio](https://aistudio.google.com/app/apikey)
+   ```bash
+   npm install
+   ```
 
-### Installation
+2. **Configure environment variables**:
 
-```bash
-git clone https://github.com/rudyfebrianthomas/final-project-maju-bareng-AI.git
-cd final-project-maju-bareng-AI
-npm install
-```
+   ```bash
+   cp .env.example .env
+   ```
 
-### Environment Variables
+   Update `.env` with your credentials:
 
-Create a `.env` file based on `.env.example`:
+   ```bash
+   PORT=3000
+   GEMINI_API_KEY=your_gemini_api_key_here
+   GEMINI_MODEL=gemini-2.5-flash
+   ```
 
-```bash
-PORT=3000
-GEMINI_API_KEY=your_gemini_api_key_here
-GEMINI_MODEL=gemini-2.5-flash
-```
+3. **Start the server**:
 
-### Run Locally
-
-```bash
-npm run dev
-```
-
-Open `http://localhost:3000` in your browser.
+   ```bash
+   npm run dev
+   ```
 
 ## 📜 Scripts
 
 ```bash
-npm start          # Start Express server with Node.js (node server.js)
-npm run dev        # Start Express server with file watching (node --watch server.js)
-npm test           # Run Vitest in interactive watch mode
-npm run test:run   # Run the full test suite once
-npm run test:coverage # Run tests and generate V8 coverage reports in coverage/
+npm start             # Start Express server with Node.js
+npm run dev           # Start Express server with Node --watch
+npm test              # Run Vitest in watch mode
+npm run test:run      # Run Vitest suite once
+npm run test:coverage # Run Vitest with V8 coverage report
 ```
 
 ## 🔌 API
 
-| Method | Endpoint | Request Body | Success Response | Error Responses |
-| --- | --- | --- | --- | --- |
-| `GET` | `/` | None | `200 OK` (`public/index.html`) | |
-| `POST` | `/api/chat` | `multipart/form-data` (`message`, optional `file` or `image`) or JSON `{ "message": "..." }` | `200 OK` `{ "reply": "..." }` | `400 Bad Request` (`emptyMessage`, `unsupportedFile`, `fileTooLarge`), `500 Internal Server Error` |
+| Method | Endpoint | Purpose |
+| --- | --- | --- |
+| `GET` | `/` | Serve `public/index.html` |
+| `POST` | `/api/chat` | Send `message` and/or `file` (`image`, `pdf`, `audio` <= 20 MB); returns `{ reply }` or `{ error }` |
 
 ## 🧪 Testing
 
-Tests live in `tests/` and run with Vitest across two environments:
+Vitest runs backend Express/Multer/Gemini tests (`tests/backend/` via Supertest) and frontend DOM controller tests (`tests/frontend/` via `jsdom`):
 
-- **Backend (`node` environment)**: Validates MIME filters (`tests/backend/upload.test.js`), Gemini prompt assembly and model configuration (`tests/backend/gemini.test.js`), and Express HTTP/Multer routes via Supertest (`tests/backend/chatRoute.test.js`).
-- **Frontend (`jsdom` environment)**: Validates Markdown formatting (`tests/frontend/markdown.test.js`), API client error handling (`tests/frontend/chatApi.test.js`), attachment previews (`tests/frontend/filePreview.test.js`), chat message rendering (`tests/frontend/chatMessages.test.js`), and full DOM form interactions (`tests/frontend/main.test.js`).
+```bash
+npm run test:coverage
+```
 
 ## 📁 Project Structure
 
 ```text
+final-project-maju-bareng-AI/
 ├── public/
 │   ├── js/
 │   │   ├── components/
@@ -132,31 +133,16 @@ Tests live in `tests/` and run with Vitest across two environments:
 │   ├── preview.webp
 │   └── style.css
 ├── src/
-│   ├── constants/
-│   │   └── chat.js
-│   ├── middleware/
-│   │   └── upload.js
-│   ├── routes/
-│   │   └── chat.js
-│   └── services/
-│       └── gemini.js
+│   ├── constants/chat.js
+│   ├── middleware/upload.js
+│   ├── routes/chat.js
+│   └── services/gemini.js
 ├── tests/
+│   ├── setup.js
 │   ├── backend/
-│   │   ├── chatRoute.test.js
-│   │   ├── gemini.test.js
-│   │   └── upload.test.js
-│   ├── frontend/
-│   │   ├── chatApi.test.js
-│   │   ├── chatMessages.test.js
-│   │   ├── filePreview.test.js
-│   │   ├── main.test.js
-│   │   └── markdown.test.js
-│   └── setup.js
+│   └── frontend/
 ├── .env.example
-├── .gitignore
-├── package.json
 ├── server.js
 ├── SYSTEM_PROMPT.md
-├── UI.pdf
 └── vitest.config.mjs
 ```
